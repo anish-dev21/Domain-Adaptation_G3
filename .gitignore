@@ -1,0 +1,19 @@
+# data and outputs
+data/
+results/
+*.pt
+*.pth
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# cluster job logs
+*.out
+
+# system
+Thumbs.db
+.DS_Store
