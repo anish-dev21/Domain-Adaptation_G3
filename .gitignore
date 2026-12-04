@@ -1,8 +1,8 @@
 # data and outputs
 data/
-results/
 *.pt
 *.pth
+!runs/*.pt
 
 # python
 __pycache__/
