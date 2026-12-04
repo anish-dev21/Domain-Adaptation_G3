@@ -31,18 +31,20 @@ def accuracy(model, batches):
 
 
 def fit(method, lr, weight, epochs, datasets):
-    random.seed(0)
-    np.random.seed(0)
-    torch.manual_seed(0)
+    # training seed (default 0 = main run)
+    seed = int(os.environ.get("SEED", "0"))
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
     model = SmallCNN().to(DEVICE)
     if method != "source":
         model.load_state_dict(torch.load(RUN / "source_only.pt", map_location=DEVICE,
                                          weights_only=True))
     train, val, target = datasets
-    batches = loader(train, 64, shuffle=True)
+    batches = loader(train, 64, shuffle=True, seed=seed)
     validation = loader(val, 512)
-    targets = loader(target, 64, shuffle=True,
-                     seed=1) if target is not None else None
+    targets = loader(target, 64, shuffle=True, seed=seed +
+                     1) if target is not None else None
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     history = []
     epoch_log = []                                       # LOG: one entry per epoch
@@ -121,7 +123,7 @@ def run(method):
     device = torch.cuda.get_device_name() if DEVICE.type == "cuda" else platform.machine()
     summary = dict(method=method, selected=selected, trials=trials,
                    hardware=device, torch=str(torch.__version__),
-                   seed=0, split_seed=SPLIT_SEED, batch_size=64, angle=ANGLE,
+                   seed=int(os.environ.get("SEED", "0")), split_seed=SPLIT_SEED, batch_size=64, angle=ANGLE,
                    job_id=os.environ.get(
                        "SLURM_JOB_ID"),                     # LOG
                    git_commit=os.environ.get(
