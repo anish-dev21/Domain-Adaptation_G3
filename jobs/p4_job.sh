@@ -36,6 +36,8 @@ fi
 export APPTAINERENV_MNIST_ROOT="$STUDENT_ROOT/data/mnist"
 export APPTAINERENV_RUN_DIR="$REPO/runs"
 export APPTAINERENV_OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-2}"
+export APPTAINERENV_SLURM_JOB_ID="${SLURM_JOB_ID:-}"
+export APPTAINERENV_GIT_COMMIT="$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 
 apptainer exec --cleanenv --nv --bind "$STUDENT_ROOT:$STUDENT_ROOT" --pwd "$REPO" "$IMAGE" \
   "$VENV/bin/python" -u -m "$MODULE" "$@"
