@@ -37,7 +37,8 @@ def fit(method, lr, weight, epochs, datasets):
     train, val, target = datasets
     batches = loader(train, 64, shuffle=True)
     validation = loader(val, 512)
-    targets = loader(target, 64, shuffle=True, seed=1) if target is not None else None
+    targets = loader(target, 64, shuffle=True,
+                     seed=1) if target is not None else None
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     history = []
     best = -1
@@ -60,11 +61,14 @@ def fit(method, lr, weight, epochs, datasets):
             loss.backward()
             optimizer.step()
         score = accuracy(model, validation)
-        print(f"{method} lr={lr} lambda={weight} epoch={epoch} val={score:.4f}", flush=True)
+        print(
+            f"{method} lr={lr} lambda={weight} epoch={epoch} val={score:.4f}", flush=True)
         history.append(score)
-        if score > best:
+        # CHANGED: CORAL keeps the last epoch (fixed 5 epochs)
+        if method == "coral" or score > best:
             best, best_epoch = score, epoch
-            state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            state = {k: v.detach().cpu().clone()
+                     for k, v in model.state_dict().items()}
     report = dict(lr=lr, weight=weight, epoch=best_epoch, validation=best,
                   validation_history=history, seconds=time.monotonic() - started)
     return state, report
@@ -72,19 +76,25 @@ def fit(method, lr, weight, epochs, datasets):
 
 def run(method):
     # Fixed grids. Earliest epoch, then first grid entry, wins a tie.
+    # CORAL: lambda = 0 is a control (same training, no CORAL loss); it is saved but never selected.
     configs = {"source": [(0.001, 0), (0.0003, 0)],
                "reference": [(0.0001, 0)],
-               "coral": [(0.0001, w) for w in (0, 0.1, 1)]}
-    names = {"source": "source_only", "reference": "supervised_reference", "coral": "coral"}
+               # CHANGED: grid + control
+               "coral": [(0.0001, w) for w in (0, 0.01, 0.1, 1, 10)]}
+    names = {"source": "source_only",
+             "reference": "supervised_reference", "coral": "coral"}
     RUN.mkdir(parents=True, exist_ok=True)
     data = training_sets(method)
     trials = []
     best = -1
     for lr, weight in configs[method]:
-        state, report = fit(method, lr, weight, 10 if method == "source" else 5, data)
+        state, report = fit(method, lr, weight,
+                            10 if method == "source" else 5, data)
         trials.append(report)
         if method == "coral":
             torch.save(state, RUN / f"coral_lambda_{weight}.pt")
+        if method == "coral" and weight == 0:          # ADDED: the control is never selected
+            continue
         if report["validation"] > best:
             best, selected, winner = report["validation"], report, state
     name = names[method]
