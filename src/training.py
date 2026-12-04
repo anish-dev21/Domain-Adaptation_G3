@@ -14,6 +14,9 @@ from .coral import coral_loss
 from .data import ANGLE, SPLIT_SEED, loader, training_sets
 from .models import SmallCNN
 
+torch.backends.cudnn.deterministic = True      # reproducible GPU results
+torch.backends.cudnn.benchmark = False
+
 RUN = Path(os.environ.get("RUN_DIR", "runs"))
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -38,7 +41,8 @@ def fit(method, lr, weight, epochs, datasets):
     train, val, target = datasets
     batches = loader(train, 64, shuffle=True)
     validation = loader(val, 512)
-    targets = loader(target, 64, shuffle=True, seed=1) if target is not None else None
+    targets = loader(target, 64, shuffle=True,
+                     seed=1) if target is not None else None
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     history = []
     epoch_log = []                                       # LOG: one entry per epoch
@@ -69,15 +73,18 @@ def fit(method, lr, weight, epochs, datasets):
             sum_cls += cls_loss.item()                   # LOG
             steps += 1                                   # LOG
         score = accuracy(model, validation)
-        print(f"{method} lr={lr} lambda={weight} epoch={epoch} val={score:.4f}", flush=True)
+        print(
+            f"{method} lr={lr} lambda={weight} epoch={epoch} val={score:.4f}", flush=True)
         history.append(score)
         epoch_log.append(dict(                           # LOG
             epoch=epoch, val_accuracy=score, cls_loss=sum_cls / steps,
             coral_loss=(sum_coral / steps) if weight else None,
             seconds=time.monotonic() - epoch_started))
-        if method == "coral" or score > best:            # CORAL keeps the last epoch (fixed 5 epochs)
+        # CORAL keeps the last epoch (fixed 5 epochs)
+        if method == "coral" or score > best:
             best, best_epoch = score, epoch
-            state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            state = {k: v.detach().cpu().clone()
+                     for k, v in model.state_dict().items()}
     report = dict(lr=lr, weight=weight, epoch=best_epoch, validation=best,
                   validation_history=history, epochs=epoch_log,      # LOG: epochs
                   seconds=time.monotonic() - started)
@@ -90,15 +97,18 @@ def run(method):
     configs = {"source": [(0.001, 0), (0.0003, 0)],
                "reference": [(0.0001, 0)],
                "coral": [(0.0001, w) for w in (0, 0.01, 0.1, 1, 10)]}
-    names = {"source": "source_only", "reference": "supervised_reference", "coral": "coral"}
-    started_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()   # LOG
+    names = {"source": "source_only",
+             "reference": "supervised_reference", "coral": "coral"}
+    started_utc = datetime.datetime.now(
+        datetime.timezone.utc).isoformat()   # LOG
     started = time.monotonic()                                               # LOG
     RUN.mkdir(parents=True, exist_ok=True)
     data = training_sets(method)
     trials = []
     best = -1
     for lr, weight in configs[method]:
-        state, report = fit(method, lr, weight, 10 if method == "source" else 5, data)
+        state, report = fit(method, lr, weight,
+                            10 if method == "source" else 5, data)
         trials.append(report)
         if method == "coral":
             torch.save(state, RUN / f"coral_lambda_{weight}.pt")
@@ -112,9 +122,12 @@ def run(method):
     summary = dict(method=method, selected=selected, trials=trials,
                    hardware=device, torch=str(torch.__version__),
                    seed=0, split_seed=SPLIT_SEED, batch_size=64, angle=ANGLE,
-                   job_id=os.environ.get("SLURM_JOB_ID"),                     # LOG
-                   git_commit=os.environ.get("GIT_COMMIT"),                   # LOG
+                   job_id=os.environ.get(
+                       "SLURM_JOB_ID"),                     # LOG
+                   git_commit=os.environ.get(
+                       "GIT_COMMIT"),                   # LOG
                    started_utc=started_utc,                                   # LOG
-                   finished_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                   finished_utc=datetime.datetime.now(
+                       datetime.timezone.utc).isoformat(),
                    total_seconds=time.monotonic() - started)                  # LOG
     (RUN / f"{name}.json").write_text(json.dumps(summary, indent=2))
