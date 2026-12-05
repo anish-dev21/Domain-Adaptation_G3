@@ -1,0 +1,43 @@
+{
+  "model": "source_only",
+  "split": "source_validation",
+  "n_images": 5000,
+  "results": [
+    {
+      "angle": 0,
+      "correct": 4950,
+      "accuracy": 0.99
+    },
+    {
+      "angle": 15,
+      "correct": 4826,
+      "accuracy": 0.9652
+    },
+    {
+      "angle": 30,
+      "correct": 4170,
+      "accuracy": 0.834
+    },
+    {
+      "angle": 45,
+      "correct": 2590,
+      "accuracy": 0.518
+    },
+    {
+      "angle": 60,
+      "correct": 1292,
+      "accuracy": 0.2584
+    },
+    {
+      "angle": 75,
+      "correct": 796,
+      "accuracy": 0.1592
+    },
+    {
+      "angle": 90,
+      "correct": 656,
+      "accuracy": 0.1312
+    }
+  ],
+  "elapsed_seconds": 70.22
+}
