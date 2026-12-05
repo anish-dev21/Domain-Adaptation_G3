@@ -7,14 +7,14 @@ Can unlabelled target images help a model recover accuracy when its inputs chang
 ## Project
 
 - **Source domain:** upright MNIST digits.
-- **Target domain:** MNIST digits rotated 45° counterclockwise using nearest-neighbour interpolation and black fill. We fixed this angle before the main experiment. A seed-0 follow-up compares ten signed target angles.
+- **Target domain:** MNIST digits rotated 45 degrees counterclockwise using nearest-neighbour interpolation and black fill. We fixed this angle before the main experiment. A follow-up repeats the comparison at ten signed target angles, with five seeds each.
 - **Model:** a small CNN trained from scratch on the source domain.
-- **Adaptation method:** Deep CORAL applied to the model’s ten output logits.
+- **Adaptation method:** Deep CORAL applied to the model's ten output logits.
 
 | Model | Training data and procedure | Model selection |
 |---|---|---|
 | Source-only | Train from scratch on labelled upright digits | Source validation |
-| Control (λ = 0) | Continue training the source-only checkpoint for five epochs on labelled upright digits | Use the fifth-epoch checkpoint. Exclude λ = 0 from CORAL model selection. |
+| Control (lambda = 0) | Continue training the source-only checkpoint for five epochs on labelled upright digits | Use the fifth-epoch checkpoint. Exclude lambda = 0 from CORAL model selection. |
 | Deep CORAL | Start from the source-only checkpoint and train with labelled upright digits and unlabelled rotated digits | Source validation |
 | Supervised reference | Start from the source-only checkpoint and fine-tune on labelled rotated digits | Target validation |
 
@@ -28,18 +28,18 @@ The plots, tables, and analysis are in [`domain_adaptation_MNIST.ipynb`](domain_
 
 ### Section 3: Rotation angle sweep
 
-We evaluated the saved source-only CNN on the same **5,000 source-validation images** at seven counterclockwise rotation angles from 0° to 90°. Accuracy fell from **99.0% at 0°** to **51.8% at 45°**, a drop of **47.2 percentage points**, and reached **13.12% at 90°**.
+We evaluated the saved source-only CNN on the same **5,000 source-validation images** at seven counterclockwise rotation angles from 0 to 90 degrees. Accuracy fell from **99.0% at 0 degrees** to **51.8% at 45 degrees**, a drop of **47.2 percentage points**, and reached **13.1% at 90 degrees**.
 
-The sweep illustrates the baseline’s sensitivity to rotation. The target angle for the model comparison was already fixed at 45°. Section 3 reads the sweep results from [`runs/angle_sweep.json`](runs/angle_sweep.json).
+The sweep illustrates the baseline's sensitivity to rotation. The target angle for the model comparison was already fixed at 45 degrees. Section 3 reads the sweep results from [`runs/angle_sweep.json`](runs/angle_sweep.json).
 
-### Main model comparison at +45°
+### Main model comparison at +45 degrees
 
 The main run (seed 0) produced the following accuracies on the **10,000 official test images**:
 
-| Model | Upright test accuracy | 45° test accuracy |
+| Model | Upright test accuracy | Rotated (45 degrees) test accuracy |
 |---|---:|---:|
 | Source-only | 98.80% | 49.79% |
-| Control (λ = 0) | 99.01% | 51.72% |
+| Control (lambda = 0) | 99.01% | 51.72% |
 | Deep CORAL | 99.12% | 58.07% |
 | Supervised reference | 82.96% | 97.69% |
 
@@ -47,22 +47,24 @@ Deep CORAL gained **6.35 percentage points** over the extra-training control on 
 
 ### Adaptation across clockwise and counterclockwise rotations
 
-How much does CORAL help when it adapts to each rotation separately? We ran the same training pipeline at seed 0 for nine additional target angles and reused the original +45° run. For each row, CORAL adapts to unlabelled digits at that angle, the supervised reference fine-tunes on labelled digits at that angle, and all four models are scored on the same 10,000 test-image IDs rotated to that angle. Negative angles rotate clockwise and positive angles rotate counterclockwise.
+How much does CORAL help when it adapts to each rotation separately? We ran the same training pipeline at nine more target angles, each with seeds 0 to 4, and reused the +45 degree runs (main run and section 10 seeds). At each angle, CORAL adapts to unlabelled digits at that angle, the supervised reference fine-tunes on labelled digits at that angle, and all models are scored on the same 10,000 test images rotated to that angle. Negative angles rotate clockwise, positive angles counterclockwise.
 
-| Target angle | Source-only (%) | Control (%) | CORAL (%) | Supervised reference (%) | CORAL − control (pp) |
-|---:|---:|---:|---:|---:|---:|
-| −90° | 11.89 | 13.74 | 18.47 | 97.24 | +4.73 |
-| −60° | 24.56 | 24.74 | 30.37 | 97.01 | +5.63 |
-| −45° | 50.08 | 49.12 | 54.87 | 97.58 | +5.75 |
-| −30° | 81.32 | 80.13 | 84.25 | 98.19 | +4.12 |
-| −15° | 96.40 | 96.61 | 96.84 | 98.72 | +0.23 |
-| +15° | 96.31 | 96.99 | 97.23 | 98.79 | +0.24 |
-| +30° | 82.61 | 83.42 | 87.04 | 98.25 | +3.62 |
-| +45° | 49.79 | 51.72 | 58.07 | 97.69 | +6.35 |
-| +60° | 25.56 | 26.39 | 32.46 | 97.19 | +6.07 |
-| +90° | 14.02 | 15.70 | 16.36 | 96.83 | +0.66 |
+Rotated test accuracy (%), mean &plusmn; std over seeds 0 to 4:
 
-The largest observed gains were at ±45° and ±60° (5.63–6.35 percentage points). At ±15°, the control already exceeded 96% accuracy and CORAL gained less than a quarter of a point. At 90°, direction mattered most: CORAL gained 4.73 points clockwise and 0.66 points counterclockwise. Its accuracy remained below 19% in both directions. The notebook plots a paired 95% bootstrap interval over test images for each gain. These intervals describe uncertainty for the fitted seed-0 models. Section 10 examines training variability across five seeds at +45°.
+| Angle (degrees) | Source-only | Control | CORAL | Reference | CORAL - control (points) | Seeds with gain > 0 |
+|---:|---:|---:|---:|---:|---:|---:|
+| -90 | 13.2 &plusmn; 1.6 | 13.7 &plusmn; 0.9 | 17.1 &plusmn; 1.0 | 96.9 &plusmn; 0.3 | +3.3 &plusmn; 1.2 | 5/5 |
+| -60 | 25.3 &plusmn; 0.9 | 25.5 &plusmn; 1.3 | 30.2 &plusmn; 2.2 | 96.8 &plusmn; 0.3 | +4.7 &plusmn; 2.1 | 5/5 |
+| -45 | 49.9 &plusmn; 1.6 | 50.5 &plusmn; 1.3 | 55.2 &plusmn; 2.5 | 97.4 &plusmn; 0.2 | +4.7 &plusmn; 1.6 | 5/5 |
+| -30 | 80.0 &plusmn; 1.8 | 80.9 &plusmn; 0.8 | 84.8 &plusmn; 0.6 | 98.1 &plusmn; 0.2 | +3.9 &plusmn; 0.4 | 5/5 |
+| -15 | 96.1 &plusmn; 0.5 | 96.7 &plusmn; 0.2 | 97.1 &plusmn; 0.2 | 98.7 &plusmn; 0.0 | +0.4 &plusmn; 0.1 | 5/5 |
+| +15 | 96.6 &plusmn; 0.3 | 97.0 &plusmn; 0.2 | 97.3 &plusmn; 0.2 | 98.7 &plusmn; 0.1 | +0.2 &plusmn; 0.1 | 4/5 |
+| +30 | 83.9 &plusmn; 1.0 | 84.1 &plusmn; 0.9 | 86.6 &plusmn; 1.0 | 98.1 &plusmn; 0.1 | +2.4 &plusmn; 0.7 | 5/5 |
+| +45 | 53.8 &plusmn; 2.8 | 53.5 &plusmn; 2.1 | 59.0 &plusmn; 2.5 | 97.4 &plusmn; 0.2 | +5.5 &plusmn; 1.2 | 5/5 |
+| +60 | 26.6 &plusmn; 2.0 | 26.4 &plusmn; 2.0 | 31.5 &plusmn; 3.2 | 96.9 &plusmn; 0.4 | +5.1 &plusmn; 1.3 | 5/5 |
+| +90 | 13.9 &plusmn; 1.3 | 14.8 &plusmn; 0.6 | 16.3 &plusmn; 0.8 | 96.5 &plusmn; 0.4 | +1.5 &plusmn; 1.2 | 5/5 |
+
+CORAL beats the control in 49 of 50 runs. The gain depends on the size of the shift: under half a point at 15 degrees, about 2 to 4 points at 30 degrees, largest at 45 and 60 degrees (about 5 points), and smaller again at 90 degrees (1.5 to 3.3 points), where even CORAL stays below 18%. Direction shows no consistent pattern across angles. The supervised reference stays above 96% at every angle.
 
 ## How to run
 
@@ -144,7 +146,7 @@ c=$(sbatch --parsable --dependency=afterok:$b jobs/p4_job.sh scripts.train_refer
 sbatch --dependency=afterok:$c jobs/p4_job.sh src.evaluate
 ```
 
-For the five-seed experiment, repeat the chain for seeds 0 through 4. Before submitting each chain, set `SEED` and `RUN_DIR` for that run, for example:
+For the five-seed experiment at 45 degrees, repeat the chain for seeds 0 through 4. Before submitting each chain, set `SEED` and `RUN_DIR` for that run, for example:
 
 ```bash
 export SEED=0
@@ -161,25 +163,24 @@ Check queued or running jobs with `squeue -u "$USER"`. Use `sacct -j <job-id>` t
 
 ### 5. Reproduce the signed-angle training runs
 
-From the repository root on the cluster, submit one chain per additional target angle. Each chain uses a separate output directory. The +45° comparison uses the main results in `runs/`.
+From the repository root on the cluster, submit one chain per additional angle and seed. Each run uses its own output directory: seed 0 in `runs/angles/angle_<angle>/`, seeds 1 to 4 in `runs/angles/angle_<angle>/seed_<k>/`. The +45 degree runs are the main results in `runs/` and the seeds in `runs/seeds/`.
 
 ```bash
-(
-  set -e
-  export SEED=0
-  for ang in -90 -60 -45 -30 -15 15 30 60 90; do
-    export ANGLE="$ang" RUN_DIR="$PWD/runs/angles/angle_$ang"
+for ang in -90 -60 -45 -30 -15 15 30 60 90; do
+  for k in 0 1 2 3 4; do
+    if [ "$k" = 0 ]; then dir="$PWD/runs/angles/angle_$ang"; else dir="$PWD/runs/angles/angle_$ang/seed_$k"; fi
+    export ANGLE="$ang" SEED="$k" RUN_DIR="$dir"
     mkdir -p "$RUN_DIR"
     a=$(sbatch --parsable jobs/p4_job.sh scripts.train_source)
-    b=$(sbatch --parsable --dependency="afterok:$a" jobs/p4_job.sh scripts.train_coral)
-    c=$(sbatch --parsable --dependency="afterok:$b" jobs/p4_job.sh scripts.train_reference)
-    d=$(sbatch --parsable --dependency="afterok:$c" jobs/p4_job.sh src.evaluate)
-    echo "Angle $ang: source=$a CORAL=$b reference=$c evaluation=$d"
+    b=$(sbatch --parsable --dependency=afterok:$a jobs/p4_job.sh scripts.train_coral)
+    c=$(sbatch --parsable --dependency=afterok:$b jobs/p4_job.sh scripts.train_reference)
+    sbatch --dependency=afterok:$c jobs/p4_job.sh src.evaluate
   done
-)
+done
+unset ANGLE SEED RUN_DIR
 ```
 
-For laptop analysis, copy the four JSON summaries from each completed angle directory into the matching local folder. The notebook reads the angle and seed from the training summaries and the test metrics and paired intervals from `evaluation.json`.
+For laptop analysis, copy the four JSON files (`source_only.json`, `coral.json`, `supervised_reference.json`, `evaluation.json`) from each run directory into the matching local folder. The notebook reads the angle and seed from the training summaries and checks them.
 
 ## Repository structure
 
@@ -214,11 +215,11 @@ runs/
   angle_sweep.json             Source-validation accuracy at seven rotation angles
   evaluation.json              Final test metrics and paired bootstrap comparisons
   predictions.csv              Per-image test predictions
-  angles/angle_<signed integer>/  Training summaries and evaluation for each additional angle
-  seeds/seed_0 ... seed_4/     Five-seed results, stored without model weights
+  seeds/seed_0 ... seed_4/     Five seeds at 45 degrees, stored without model weights
+  angles/angle_<angle>/        Nine more angles: seed 0 here, seeds 1 to 4 in seed_1/ ... seed_4/
 
-domain_adaptation_MNIST.ipynb   Results notebook and compute report
-requirements.txt                Python dependencies
+domain_adaptation_MNIST.ipynb  Results notebook and compute report
+requirements.txt               Python dependencies
 ```
 
 ## Reproducibility
@@ -228,7 +229,7 @@ requirements.txt                Python dependencies
 - Training uses fixed seeds and deterministic cuDNN settings. The training summaries record the hardware, PyTorch version, seed, Git commit, Slurm job ID, and timings.
 - `RUN_DIR` selects the output directory and defaults to `runs/`. `MNIST_ROOT` points to the local MNIST data. The cluster job wrapper sets these paths inside the container.
 - `ANGLE` sets the signed target rotation in degrees and defaults to `45`. The Slurm wrapper passes it into the container.
-- Section 13 is the compute report. Training time is the sum of `total_seconds` from the source-only, CORAL grid (including the control), and supervised-reference summaries. For the extended total, add the main run, the five separate seed runs, and the nine additional angle chains. Count the main +45° run once. These totals exclude queue time and evaluation.
+- Section 13 is the compute report. Training time is the sum of `total_seconds` from the source-only, CORAL grid (including the control), and supervised-reference summaries. The total adds the main run, the five seed runs at 45 degrees, and the five seed runs at each of the nine other angles. These totals exclude queue time and evaluation.
 
 ## References
 

@@ -1,0 +1,118 @@
+{
+  "method": "reference",
+  "selected": {
+    "lr": 0.0001,
+    "weight": 0,
+    "epoch": 5,
+    "validation": 0.9862,
+    "validation_history": [
+      0.9792,
+      0.983,
+      0.984,
+      0.9852,
+      0.9862
+    ],
+    "epochs": [
+      {
+        "epoch": 1,
+        "val_accuracy": 0.9792,
+        "cls_loss": 0.08527201763503016,
+        "coral_loss": null,
+        "seconds": 1.1588884119992144
+      },
+      {
+        "epoch": 2,
+        "val_accuracy": 0.983,
+        "cls_loss": 0.05977759807453916,
+        "coral_loss": null,
+        "seconds": 0.8281127889931668
+      },
+      {
+        "epoch": 3,
+        "val_accuracy": 0.984,
+        "cls_loss": 0.04940890437200332,
+        "coral_loss": null,
+        "seconds": 0.8258508859871654
+      },
+      {
+        "epoch": 4,
+        "val_accuracy": 0.9852,
+        "cls_loss": 0.04285936201580416,
+        "coral_loss": null,
+        "seconds": 0.780712145002326
+      },
+      {
+        "epoch": 5,
+        "val_accuracy": 0.9862,
+        "cls_loss": 0.03731711407804999,
+        "coral_loss": null,
+        "seconds": 0.6967937919980614
+      }
+    ],
+    "seconds": 4.29466654699354
+  },
+  "trials": [
+    {
+      "lr": 0.0001,
+      "weight": 0,
+      "epoch": 5,
+      "validation": 0.9862,
+      "validation_history": [
+        0.9792,
+        0.983,
+        0.984,
+        0.9852,
+        0.9862
+      ],
+      "epochs": [
+        {
+          "epoch": 1,
+          "val_accuracy": 0.9792,
+          "cls_loss": 0.08527201763503016,
+          "coral_loss": null,
+          "seconds": 1.1588884119992144
+        },
+        {
+          "epoch": 2,
+          "val_accuracy": 0.983,
+          "cls_loss": 0.05977759807453916,
+          "coral_loss": null,
+          "seconds": 0.8281127889931668
+        },
+        {
+          "epoch": 3,
+          "val_accuracy": 0.984,
+          "cls_loss": 0.04940890437200332,
+          "coral_loss": null,
+          "seconds": 0.8258508859871654
+        },
+        {
+          "epoch": 4,
+          "val_accuracy": 0.9852,
+          "cls_loss": 0.04285936201580416,
+          "coral_loss": null,
+          "seconds": 0.780712145002326
+        },
+        {
+          "epoch": 5,
+          "val_accuracy": 0.9862,
+          "cls_loss": 0.03731711407804999,
+          "coral_loss": null,
+          "seconds": 0.6967937919980614
+        }
+      ],
+      "seconds": 4.29466654699354
+    }
+  ],
+  "hardware": "NVIDIA GeForce RTX 2080 Ti",
+  "torch": "2.14.1+cu126",
+  "seed": 4,
+  "split_seed": 0,
+  "batch_size": 64,
+  "angle": 15,
+  "job_id": "43413",
+  "git_commit": "22b5d02",
+  "started_utc": "2026-12-05T12:04:14.075078+00:00",
+  "finished_utc": "2026-12-05T12:04:19.053842+00:00",
+  "total_seconds": 4.9787648229976185
+}
