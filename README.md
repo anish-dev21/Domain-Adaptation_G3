@@ -14,7 +14,7 @@ Can unlabelled target images help a model recover accuracy when its inputs chang
 | Model | Training data and procedure | Model selection |
 |---|---|---|
 | Source-only | Train from scratch on labelled upright digits | Source validation |
-| Control (λ = 0) | Continue training the source-only checkpoint for five epochs on labelled upright digits | Source validation for checkpoint selection; excluded from CORAL λ selection |
+| Control (λ = 0) | Continue training the source-only checkpoint for five epochs on labelled upright digits | Use the fifth-epoch checkpoint. Exclude λ = 0 from CORAL model selection. |
 | Deep CORAL | Start from the source-only checkpoint and train with labelled upright digits and unlabelled rotated digits | Source validation |
 | Supervised reference | Start from the source-only checkpoint and fine-tune on labelled rotated digits | Target validation |
 
@@ -176,7 +176,6 @@ runs/
   seeds/seed_0 ... seed_4/     Five-seed results, stored without model weights
 
 domain_adaptation_MNIST.ipynb   Results notebook and compute report
-domain_adaptation.ipynb         Original training launcher notebook
 requirements.txt                Python dependencies
 ```
 
