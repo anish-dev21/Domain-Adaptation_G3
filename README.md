@@ -205,7 +205,6 @@ tests/
 jobs/
   prepare_env.sh               Build and verify the cluster Python environment
   p4_job.sh                    Run a Python module as a Slurm job
-  run.sh                       Earlier stage runner
 
 runs/
   *.pt                         Main-run model checkpoints
