@@ -7,7 +7,7 @@ from torchvision.datasets import MNIST
 from torchvision.transforms import InterpolationMode
 from torchvision.transforms.functional import rotate
 
-ANGLE = 45
+ANGLE = int(os.environ.get("ANGLE", "45"))
 SPLIT_SEED = 0
 
 
